@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+bin/
+include/
+lib/
+lib64/
+share/
+pyvenv.cfg
+
+# Distribution / Build / Packaging
+dist/
+build/
+*.egg-info/
+*.egg
+.installed.cfg
+.eggs/
+
+# Unit test / coverage reports
+.tox/
+.nox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.pyo
+.pytest_cache/
+
+# Local Environment Variables
+.env
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDE / Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
