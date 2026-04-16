@@ -4,7 +4,12 @@ from aiogram.filters import CommandStart, Command, or_f
 from aiogram.fsm.context import FSMContext
 
 from keyboards.reply import start_kb
-from services.translator import trans_rus_engl, trans_engl_rus
+from services.translator import (
+    TranslationConnectionError,
+    TranslationError,
+    translate_engl_rus,
+    translate_rus_engl,
+)
 from states.user_states import TranslateStates
 
 user_private_router = Router()
@@ -28,13 +33,21 @@ async def transl_rus_engl_btn(message: Message, state: FSMContext):
     await message.answer("Введите сообщение для перевода с русского на английский:\n")
 
 
-@user_private_router.message(TranslateStates.waiting_rus_text)
-async def process_transl_rus_engl(message: Message, state: FSMContext):
+@user_private_router.message(
+    TranslateStates.waiting_rus_text,
+    F.text,
+    ~F.text.startswith("/"),
+    F.text != "⛔ Стоп",
+)
+async def process_transl_rus_engl(message: Message):
     rus_text = message.text
-    if rus_text is not None:
-        translated_text = await trans_rus_engl(rus_text)
-    else:
-        await message.answer(text="Введите текст!")
+    try:
+        translated_text = await translate_rus_engl(rus_text)
+    except TranslationConnectionError:
+        await message.answer("Нет соединения с сервером")
+        return
+    except TranslationError:
+        await message.answer("Не удалось выполнить перевод")
         return
     await message.answer(f"Перевод: {translated_text}")
 
@@ -45,15 +58,30 @@ async def transl_engl_rus_btn(message: Message, state: FSMContext):
     await message.answer("Введите сообщение для перевода c английского на русский:\n")
 
 
-@user_private_router.message(TranslateStates.waiting_eng_text)
-async def process_transl_engl_rus_btn(message: Message, state: FSMContext):
+@user_private_router.message(
+    TranslateStates.waiting_eng_text,
+    F.text,
+    ~F.text.startswith("/"),
+    F.text != "⛔ Стоп",
+)
+async def process_transl_engl_rus_btn(message: Message):
     engl_text = message.text
-    if engl_text is not None:
-        translated_text = await trans_engl_rus(engl_text)
-    else:
-        await message.answer("Введите текст!")
+    try:
+        translated_text = await translate_engl_rus(engl_text)
+    except TranslationConnectionError:
+        await message.answer("Нет соединения с сервером")
+        return
+    except TranslationError:
+        await message.answer("Не удалось выполнить перевод")
         return
     await message.answer(f"Перевод: {translated_text}")
+
+
+@user_private_router.message()
+async def fallback_handler(message: Message):
+    await message.answer(
+        "Используйте /start или выберите направление" " перевода с помощью кнопок."
+    )
 
 
 # @user_private_router.message(or_f(Command('convert_to_mp3'), F.text == "🎧 В MP3"))
